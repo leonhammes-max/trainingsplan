@@ -4,6 +4,7 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "trainingsplan", "database_id": "00000000-0000-0000-0000-000000000000" }
+    /* Ohne database_id: Beim ersten Deploy legt Wrangler die Datenbank an, danach findet es sie über den Namen */
+    { "binding": "DB", "database_name": "trainingsplan" }
   ]
 }
