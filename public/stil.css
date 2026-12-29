@@ -117,3 +117,5 @@ footer{font-size:15px;color:var(--dim);padding-block:28px 48px}footer p{max-widt
 .fehler{color:#ff8a96;font-weight:600}.fehler:empty{display:none}.fehler p+p{margin-top:4px}.hinweis{color:var(--yellow)}.form ol{margin:0;padding-left:22px;display:grid;gap:6px}
 footer details{margin-top:0}footer details p{margin-bottom:8px}
 @media(max-width:640px){nav a{padding-inline:4px}}
+.wtage{display:grid;grid-template-columns:repeat(7,minmax(0,52px));gap:5px}.wtage button{min-width:0;min-height:44px;padding:8px 6px;font-weight:500}.wtage button[aria-pressed=true]{background:#fff;color:#0b0e10;font-weight:600}
+.form h3{margin:6px 0 -6px}.eigen{display:grid;gap:14px;padding-top:14px}.eigen .wtage button{background:#11161a}.eigen .wtage button[aria-pressed=true]{background:#fff}

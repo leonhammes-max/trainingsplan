@@ -1,5 +1,5 @@
 /* Anmeldung, Startfragen, Einstellungen und die Verbindung zum eigenen Server */
-import { ARTEN, bauen, pruefen, plus, montag } from './plan.js';
+import { ARTEN, DEHNEN, LIFT, bauen, pruefen, plus, montag } from './plan.js';
 const $ = i => document.getElementById(i), vor = $('vor');
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) n === 'class' ? e.className = v : n.startsWith('on') ? e.addEventListener(n.slice(2), v) : v === true ? e.setAttribute(n, '') : v !== false && v != null && e.setAttribute(n, v); e.append(...k); return e; };
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -72,17 +72,35 @@ function fragen(alt) {
   const VOR = { mo: 'Kraft', di: 'Laufen', do: 'Kraft', sa: 'Laufen' }, tage = {}, laufFelder = el('div', { class: 'reihe' }, feld('Laufkilometer pro Woche', km, 'Schnitt der letzten vier Wochen'), feld('Längster Lauf in km', lang, 'In den letzten 30 Tagen'), feld('Zeit über 5 km', fuenf, 'Falls bekannt, Minuten:Sekunden'));
   const sicht = () => { laufFelder.hidden = !Object.values(tage).some(s => s.value === 'Laufen'); };
   for (const [k] of T) { const s = el('select', { onchange: sicht }, ...ARTEN.map(a => el('option', { value: a }, a))); s.value = v.tage?.[k] || VOR[k] || 'Ruhetag'; tage[k] = s; } sicht();
-  const Z = [['bank', 'Mehr Gewicht beim Bankdrücken', 'Bestwert für eine Wiederholung in kg', '80', 'Ziel in kg', '90'], ['fuenf', 'Schneller über 5 km', null, null, 'Zielzeit', '25:00'], ['halb', 'Halbmarathon', null, null, 'Zielzeit', '2:00:00']].map(([art, name, sn, sp, zn, zp]) => {
-    const a = v.ziele?.find(z => z.art === art), an = el('input', { type: 'checkbox', 'data-ziel': art }), s = sn ? ein({ inputmode: 'decimal', placeholder: sp }) : null, z = ein({ placeholder: zp }), d = el('input', { type: 'date' });
-    if (a) { an.checked = true; if (s) s.value = komma(a.stand); z.value = art === 'bank' ? komma(a.ziel) : alsZeit(a.ziel); d.value = a.datum; }
-    const box = el('div', { class: 'reihe', hidden: !an.checked }, s ? feld(sn, s) : '', feld(zn, z), feld('Test oder Wettkampf am', d)); an.onchange = () => box.hidden = !an.checked;
-    return { an, box: el('div', { class: 'zielbox' }, el('label', { class: 'wahl' }, an, name), box), wert: () => ({ art, ...(s ? { stand: zahl(s.value) } : {}), ziel: art === 'bank' ? zahl(z.value) : zeit(z.value), datum: d.value }) };
-  });
+  /* Ziele mit Termin bestimmen den Plan */
+  const kasten = (art, name, an, ...felder) => { const c = el('input', { type: 'checkbox', 'data-ziel': art }); c.checked = !!an; const box = el('div', { class: 'reihe', hidden: !c.checked }, ...felder); c.onchange = () => box.hidden = !c.checked; return { an: c, box: el('div', { class: 'zielbox' }, el('label', { class: 'wahl' }, c, name), felder.length ? box : '') }; };
+  const Z = Object.fromEntries([['dauer', '30 Minuten am Stück laufen'], ['fuenf', 'Schneller über 5 km', '25:00'], ['zehn', '10 km', '55:00'], ['halb', 'Halbmarathon', '2:00:00'], ['bank', 'Mehr Gewicht beim Bankdrücken', '90', '80'], ['knie', 'Mehr Gewicht bei Kniebeugen', '110', '100'], ['heben', 'Mehr Gewicht beim Kreuzheben', '130', '120']].map(([art, name, zp, sp]) => {
+    const a = v.ziele?.find(z => z.art === art), l = LIFT.includes(art), s = l ? ein({ inputmode: 'decimal', placeholder: sp }) : null, z = zp ? ein({ placeholder: zp }) : null, d = el('input', { type: 'date' });
+    if (a) { if (s) s.value = komma(a.stand); if (z) z.value = l ? komma(a.ziel) : alsZeit(a.ziel); d.value = a.datum; }
+    return [art, { ...kasten(art, name, a, ...(s ? [feld('Bestwert für eine Wiederholung in kg', s)] : []), ...(z ? [feld(l ? 'Ziel in kg' : 'Zielzeit', z)] : []), feld('Test oder Wettkampf am', d)), wert: () => ({ art, ...(s ? { stand: zahl(s.value) } : {}), ...(z ? { ziel: l ? zahl(z.value) : zeit(z.value) } : {}), datum: d.value }) }];
+  }));
+  /* Ziele ohne Termin. Beim neuen Plan gilt, was zuletzt im Reiter Ziele stand. */
+  const kl = D['ziele/klimm'], bw = D['ziele/beweglich'], erste = x => String(x ?? '').match(/\d+/)?.[0] ?? '', klS = ein({ inputmode: 'numeric', placeholder: '0' }), klZ = ein({ inputmode: 'numeric', placeholder: '10' }), bwA = el('select', {}, ...Object.entries(DEHNEN).map(([a, [n]]) => el('option', { value: a }, n)));
+  if (kl) { klS.value = erste(kl.stand); klZ.value = erste(kl.ziel); } if (DEHNEN[bw?.was]) bwA.value = bw.was;
+  const N = { klimm: kasten('klimm', 'Mehr Klimmzüge', kl, feld('Schaffst du jetzt am Stück', klS, 'Auch 0 ist in Ordnung'), feld('Ziel am Stück', klZ)), muskeln: kasten('muskeln', 'Muskeln aufbauen', D['ziele/muskeln']), beweglich: kasten('beweglich', 'Beweglicher werden', bw, feld('Was möchtest du können?', bwA)) };
+  /* Eigene Ziele */
+  const E = [], eBox = el('div', { class: 'form', style: 'margin:0' }), dIso = x => { const m = String(x || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+  const eigen = (id, a = {}) => {
+    const f = { name: ein({ maxlength: 60, placeholder: 'zum Beispiel Handstand' }), stand: ein({ maxlength: 60, placeholder: '5 s' }), ziel: ein({ maxlength: 60, placeholder: '30 s' }), datum: el('input', { type: 'date' }), tun: ein({ maxlength: 120, placeholder: 'zum Beispiel 10 min an der Wand üben' }) }; for (const x in f) f[x].value = (x === 'datum' ? dIso(a.wann) : a[x]) || '';
+    const tg = new Set(a.tage || []), z = { wert: () => ({ id, ...Object.fromEntries(Object.entries(f).map(([x, y]) => [x, y.value.trim()])), tage: T.map(t => t[0]).filter(t => tg.has(t)) }) };
+    const b = el('div', { class: 'zielbox eigen', 'data-eigen': id }, el('div', { class: 'reihe', style: 'margin:0' }, feld('Dein Ziel', f.name), feld('Stand jetzt', f.stand), feld('Zielwert', f.ziel), feld('Termin', f.datum, 'Wenn es einen gibt')), feld('Was willst du dafür tun?', f.tun, 'Erscheint an den gewählten Tagen unter „Heute“. Du kannst es auch leer lassen.'),
+      el('div', { class: 'wtage', role: 'group', 'aria-label': 'An diesen Tagen' }, ...T.map(([t, n]) => { const k = el('button', { type: 'button', 'aria-label': n, 'aria-pressed': String(tg.has(t)), onclick: () => { tg.has(t) ? tg.delete(t) : tg.add(t); k.setAttribute('aria-pressed', String(tg.has(t))); } }, n.slice(0, 2)); return k; })),
+      el('div', {}, el('button', { type: 'button', onclick: () => { E.splice(E.indexOf(z), 1); b.remove(); ePlus.focus(); } }, 'Dieses Ziel entfernen')));
+    E.push(z); eBox.append(b); return f.name;
+  };
+  const ePlus = el('button', { type: 'button', id: 'eplus', onclick: () => eigen('eigen' + Date.now().toString(36)).focus() }, 'Eigenes Ziel hinzufügen');
+  Object.entries(D).filter(([p, d]) => p.startsWith('ziele/') && d.eigen).sort((a, b) => (a[1].sort ?? 99) - (b[1].sort ?? 99)).forEach(([p, d]) => eigen(p.slice(6), d));
   const k = el('button', { class: 'go' }, alt ? 'Neuen Plan erstellen' : 'Plan erstellen');
   zeige(el('h1', { style: 'font-size:28px' }, alt ? 'Neuer Plan' : 'Dein Trainingsplan'), el('p', { style: 'margin-top:6px;color:var(--dim)' }, alt ? 'Der neue Plan ersetzt den alten samt deinen Änderungen daran. Garmin-Werte und eingetragene Trainings bleiben.' : 'Aus deinen Antworten entsteht ein Startplan. Du kannst danach jeden Text darin ändern.'),
     el('form', { class: 'form', id: 'fragen', novalidate: true, onsubmit: tun(k, f, async () => {
       const t = Object.fromEntries(Object.entries(tage).map(([a, s]) => [a, s.value])), l = Object.values(t).includes('Laufen');
-      const e = { name: n.value.trim(), start: start.value || heute(), pause: pause.checked, stunden: zahl(std.value), maxStunden: zahl(max.value), km: l ? zahl(km.value) : 0, lang: l ? zahl(lang.value) : 0, fuenf: l && fuenf.value.trim() ? zeit(fuenf.value) ?? -1 : null, tage: t, ziele: Z.filter(z => z.an.checked).map(z => z.wert()) };
+      const e = { name: n.value.trim(), start: start.value || heute(), pause: pause.checked, stunden: zahl(std.value), maxStunden: zahl(max.value), km: l ? zahl(km.value) : 0, lang: l ? zahl(lang.value) : 0, fuenf: l && fuenf.value.trim() ? zeit(fuenf.value) ?? -1 : null, tage: t, ziele: Object.values(Z).filter(z => z.an.checked).map(z => z.wert()),
+        neben: { ...(N.klimm.an.checked ? { klimm: { stand: zahl(klS.value || '0'), ziel: zahl(klZ.value) } } : {}), ...(N.muskeln.an.checked ? { muskeln: true } : {}), ...(N.beweglich.an.checked ? { beweglich: bwA.value } : {}) }, eigene: E.map(z => z.wert()) };
       if (e.km == null) e.km = -1; if (e.lang == null) e.lang = -1;
       const x = pruefen(e); if (montag(e.start) < M) x.push('Der Start darf nicht vor dieser Woche liegen.');
       if (x.length) { f.replaceChildren(...x.map(y => el('p', {}, y))); return; }
@@ -90,7 +108,10 @@ function fragen(alt) {
     }) },
       el('div', { class: 'card form' }, el('h2', {}, 'Über dich'), el('div', { class: 'reihe' }, feld('Vorname', n, 'Nur für die Begrüßung'), feld('Start in der Woche vom', start)), el('div', { class: 'reihe' }, feld('Training pro Woche in Stunden', std, 'Schnitt der letzten vier Wochen'), feld('Höchstens möglich in Stunden', max, 'Auch in vollen Wochen')), el('label', { class: 'wahl' }, pause, 'Ich war zuletzt krank, verletzt oder länger raus')),
       el('div', { class: 'card form' }, el('h2', {}, 'Deine Woche'), el('p', { class: 'small' }, 'Lass mindestens einen Ruhetag frei.'), el('div', { class: 'reihe' }, ...T.map(([a, b]) => feld(b, tage[a]))), laufFelder),
-      el('div', { class: 'card form' }, el('h2', {}, 'Deine Ziele'), el('p', { class: 'small' }, 'Ein oder zwei Ziele reichen. Ohne Ziel entsteht ein Plan über 24 Wochen zum Fitbleiben.'), ...Z.map(z => z.box)),
+      el('div', { class: 'card form' }, el('h2', {}, 'Deine Ziele'), el('p', { class: 'small' }, 'Ein oder zwei Ziele mit Termin reichen. Danach richten sich Aufbau und Länge deines Plans. Ohne Termin entsteht ein Plan über 24 Wochen.'),
+        el('h3', {}, 'Laufen, mit Termin'), ...['dauer', 'fuenf', 'zehn', 'halb'].map(a => Z[a].box), el('h3', {}, 'Maximalgewicht, mit Termin'), el('p', { class: 'small' }, 'Wähle höchstens eine dieser drei Übungen.'), ...LIFT.map(a => Z[a].box),
+        el('h3', {}, 'Nebenbei, ohne Termin'), el('p', { class: 'small' }, 'Diese Ziele ergänzen deine Trainingstage um passende Übungen.'), ...Object.values(N).map(n => n.box)),
+      el('div', { class: 'card form' }, el('h2', {}, 'Eigene Ziele'), el('p', { class: 'small' }, 'Trag ein, was in der Liste fehlt. Dafür kennt die Seite keine Trainingsregeln: Der Plan ändert sich dadurch nicht, und du legst selbst fest, was du dafür tust.'), eBox, el('div', {}, ePlus)),
       el('p', { class: 'small' }, 'Bei Herz-Kreislauf-Erkrankung, Brustschmerz, Schwindel bei Belastung, frischer Verletzung oder in der Schwangerschaft: Sprich den Plan vor dem Start ärztlich ab.'),
       f, el('div', { class: 'row', style: 'margin:0' }, k, alt ? el('button', { type: 'button', onclick: () => location.reload() }, 'Abbrechen') : '')));
 }

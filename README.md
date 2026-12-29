@@ -1,6 +1,6 @@
 # Trainingsplan
 
-Dein eigener Trainingsplan als Webseite: Startplan nach deinen Zielen, tägliche Morgenfragen, Sätze und Läufe eintragen. Mit einem Garmin-Schlüssel kommen Schlaf, Herzfrequenzvariabilität, Ruhepuls und Trainings von deiner Uhr dazu.
+Dein eigener Trainingsplan als Webseite: Startplan nach deinen Zielen (Laufen, Maximalgewicht, Klimmzüge, Muskelaufbau, Beweglichkeit oder eigene), tägliche Morgenfragen, Sätze und Läufe eintragen. Mit einem Garmin-Schlüssel kommen Schlaf, Herzfrequenzvariabilität, Ruhepuls und Trainings von deiner Uhr dazu.
 
 Jede Person betreibt ihre eigene Kopie. Deine Daten und dein Garmin-Schlüssel liegen nur in deinem Cloudflare-Konto. Wer dir diesen Link geschickt hat, kann sie nicht sehen.
 
