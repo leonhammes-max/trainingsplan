@@ -1,0 +1,18 @@
+{
+  "name": "trainingsplan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": { "wrangler": "^4.110.0" },
+  "cloudflare": {
+    "bindings": {
+      "PASSWORT": { "description": "Denk dir ein Passwort mit mindestens 12 Zeichen aus. Damit meldest du dich später auf deiner Seite an. Nimm keins, das du schon woanders benutzt." },
+      "DB": { "description": "Datenbank für Plan und Werte. Die Vorgabe passt." }
+    }
+  }
+}
