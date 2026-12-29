@@ -8,15 +8,16 @@ Jede Person betreibt ihre eigene Kopie. Deine Daten und dein Garmin-Schlüssel l
 
 Du brauchst ein kostenloses Konto bei [GitHub](https://github.com/signup) und bei [Cloudflare](https://dash.cloudflare.com/sign-up).
 
-1. Klicke auf den Knopf und melde dich bei Cloudflare an.
+1. Ist dein Cloudflare-Konto neu, öffne darin einmal [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages). Dabei legt Cloudflare die Adresse fest, unter der deine Seite später läuft.
+2. Klicke auf den Knopf und melde dich bei Cloudflare an.
 
    [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/leonhammes-max/trainingsplan)
 
-2. Verbinde dein GitHub-Konto, wenn Cloudflare danach fragt. Dort wird deine Kopie des Programms abgelegt.
-3. Trag bei **PASSWORT** ein neues Passwort mit mindestens 12 Zeichen ein. Damit meldest du dich später auf deiner Seite an. Lass alles andere, wie es ist.
-4. Klicke auf **Deploy** und warte, bis Cloudflare fertig ist. Danach siehst du die Adresse deiner Seite. Sie endet auf `workers.dev`.
-5. Öffne die Adresse, melde dich mit deinem Passwort an und beantworte die Startfragen.
-6. Öffne **Mehr** und trag deinen Garmin-Schlüssel ein. Du erstellst ihn auf der [Schlüssel-Seite von Garmin](https://connect.garmin.com/app/settings/personalApiToken). Ohne Garmin lässt du diesen Schritt aus.
+3. Verbinde dein GitHub-Konto, wenn Cloudflare danach fragt. Dort wird deine Kopie des Programms abgelegt.
+4. Trag bei **PASSWORT** ein neues Passwort mit mindestens 12 Zeichen ein. Damit meldest du dich später auf deiner Seite an. Lass alles andere, wie es ist.
+5. Klicke auf **Deploy** und warte, bis Cloudflare fertig ist. Danach siehst du die Adresse deiner Seite. Sie endet auf `workers.dev`.
+6. Öffne die Adresse, melde dich mit deinem Passwort an und beantworte die Startfragen.
+7. Öffne **Mehr** und trag deinen Garmin-Schlüssel ein. Du erstellst ihn auf der [Schlüssel-Seite von Garmin](https://connect.garmin.com/app/settings/personalApiToken). Ohne Garmin lässt du diesen Schritt aus.
 
 Auf dem Handy kannst du die Seite über das Teilen-Menü des Browsers zum Startbildschirm hinzufügen.
 
